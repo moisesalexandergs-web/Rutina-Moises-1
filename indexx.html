@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutina 5 días</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rutina">
+<meta name="theme-color" content="#d9480f">
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--tx:#1b1b1b;--mu:#6b6b6b;--ac:#d9480f;--ok:#2f9e44;--bd:#e2e2dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1d1d1d;--tx:#f0f0f0;--mu:#9a9a9a;--ac:#ff7a3d;--ok:#51cf66;--bd:#333}}
+:root[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--tx:#f0f0f0;--mu:#9a9a9a;--ac:#ff7a3d;--ok:#51cf66;--bd:#333}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;max-width:640px;margin:auto}
+h1{font-size:18px;margin:14px 14px 8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px}
+.tabs button{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:20px;font-size:13px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ex{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 14px 10px;padding:12px}
+.ex h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.meta{color:var(--mu);font-size:12px;margin:2px 0 8px}
+.row{display:grid;grid-template-columns:22px 1fr 1fr 28px;gap:6px;align-items:center;margin-bottom:6px}
+.row span{color:var(--mu);font-size:12px}
+input{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+.row.up input.r{border-color:var(--ok)}
+.tag{color:var(--ok);font-size:12px;margin-top:4px}
+.sm{border:0;background:none;color:var(--mu);font-size:13px;padding:4px}
+.bar{display:flex;gap:8px;margin:0 14px 14px}
+.bar button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px}
+.bar .pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+</style></head><body>
+<h1>Rutina 5 días</h1>
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+<div class="bar"><button id="add">+ Ejercicio</button><button class="pri" id="save">Guardar sesión</button></div>
+<div class="bar"><button id="bk">Copiar respaldo</button><button id="rs">Restaurar respaldo</button></div>
+<div class="bar"><button id="reset">Restablecer rutina</button></div>
+<script>
+const K='rutina5v1';
+const E=(n,s,lo,hi)=>({n,s,lo,hi,rows:Array.from({length:s},()=>({w:'',r:''})),last:''});
+const DEF=()=>[
+{d:'Lun · Upper A',x:[E('Press inclinado mancuernas',3,6,10),E('Remo pecho apoyado',3,8,12),E('Press pecho máquina',2,8,12),E('Jalón al pecho agarre amplio',3,8,12),E('Elevaciones laterales polea',3,12,20),E('Curl bíceps barra EZ',2,8,12),E('Tríceps cuerda',2,10,15)]},
+{d:'Mar · Lower A',x:[E('Sentadilla libre',3,6,10),E('Peso muerto rumano',3,8,10),E('Extensión cuádriceps',2,10,15),E('Curl femoral sentado',3,10,15),E('Abdominales polea',2,10,15),E('Gemelos de pie',3,10,15)]},
+{d:'Jue · Upper B',x:[E('Press banca',3,6,10),E('Remo sentado agarre cerrado',3,8,12),E('Jalón agarre neutro',2,8,12),E('Aperturas polea',2,12,15),E('Pájaros máquina',3,15,20),E('Elevaciones laterales polea',2,12,20),E('Curl predicador',2,10,12),E('Tríceps sobre la cabeza',2,10,15)]},
+{d:'Vie · Lower B',x:[E('Prensa',3,8,12),E('Hip thrust',3,8,12),E('Curl femoral acostado',3,10,15),E('Extensión cuádriceps',2,12,15),E('Gemelos sentado',3,12,20)]},
+{d:'Sáb · Hombros',x:[E('Elevaciones laterales polea',4,12,20),E('Press militar mancuernas',3,6,10),E('Pájaros máquina/polea',3,15,20),E('Remo al mentón cuerda',2,12,15),E('Jalón brazos rectos',2,12,15),E('Encogimientos mancuernas',2,10,15),E('Crunch en polea',3,10,15)]}];
+let S,t=0;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.length)S=DEF();
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+function draw(){
+ document.getElementById('tabs').innerHTML=S.map((d,i)=>`<button class="${i==t?'on':''}" onclick="t=${i};draw()">${d.d}</button>`).join('');
+ document.getElementById('list').innerHTML=S[t].x.map((e,i)=>`<div class="ex"><h3><span>${e.n}</span><button class="sm" onclick="del(${i})">✕</button></h3>
+ <div class="meta">${e.s} × ${e.lo}–${e.hi}${e.last?' · Última: '+e.last:''}</div>
+ ${e.rows.map((r,j)=>`<div class="row ${(+r.r>=e.hi)?'up':''}"><span>${j+1}</span><input inputmode="decimal" placeholder="peso" value="${r.w}" oninput="up(${i},${j},'w',this.value,this)"><input class="r" inputmode="numeric" placeholder="reps" value="${r.r}" oninput="up(${i},${j},'r',this.value,this)"><button class="sm" onclick="rm(${i},${j})">−</button></div>`).join('')}
+ <button class="sm" onclick="ad(${i})">+ serie</button>
+ <div class="tag" id="tg${i}">${tg(e)}</div></div>`).join('');
+}
+const tg=e=>e.rows.length&&e.rows.every(r=>+r.r>=e.hi)?'Máximo de reps en todas las series: sube un poco el peso.':'';
+function up(i,j,k,v,el){const e=S[t].x[i];e.rows[j][k]=v;sv();if(k=='r'){el.parentNode.classList.toggle('up',+v>=e.hi);document.getElementById('tg'+i).textContent=tg(e)}}
+function ad(i){S[t].x[i].rows.push({w:'',r:''});sv();draw()}
+function rm(i,j){S[t].x[i].rows.splice(j,1);sv();draw()}
+function del(i){if(confirm('¿Quitar este ejercicio?')){S[t].x.splice(i,1);sv();draw()}}
+document.getElementById('add').onclick=()=>{const n=prompt('Nombre del ejercicio');if(!n)return;const s=+prompt('Series',3)||3,lo=+prompt('Reps mínimas',8)||8,hi=+prompt('Reps máximas',12)||12;S[t].x.push(E(n,s,lo,hi));sv();draw()};
+document.getElementById('save').onclick=()=>{S[t].x.forEach(e=>{const l=e.rows.filter(r=>r.w||r.r).map(r=>(r.w||'?')+'×'+(r.r||'?')).join(', ');if(l)e.last=l});sv();draw();alert('Sesión guardada')};
+document.getElementById('reset').onclick=()=>{if(confirm('Esto borra todos tus pesos y cambios.')){S=DEF();sv();draw()}};
+document.getElementById('bk').onclick=async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);alert('Respaldo copiado. Pégalo en Notas o en un mensaje a ti mismo y guárdalo.')}catch(e){prompt('Copia este texto y guárdalo:',j)}};
+document.getElementById('rs').onclick=()=>{const j=prompt('Pega aquí tu respaldo');if(!j)return;try{const p=JSON.parse(j);if(!Array.isArray(p)||!p[0].x)throw 0;S=p;sv();t=0;draw();alert('Respaldo restaurado')}catch(e){alert('Ese texto no es un respaldo válido')}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();
+</script></body></html>
