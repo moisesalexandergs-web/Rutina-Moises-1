@@ -54,11 +54,12 @@ function draw(){
  document.getElementById('tabs').innerHTML=S.map((d,i)=>`<button class="${i==t?'on':''}" onclick="t=${i};draw()">${d.d}</button>`).join('');
  document.getElementById('list').innerHTML=S[t].x.map((e,i)=>`<div class="ex"><h3><span>${e.n}</span><button class="sm" onclick="del(${i})">✕</button></h3>
  <div class="meta">${e.s} × ${e.lo}–${e.hi}${e.last?' · Última: '+e.last:''}</div>
- ${e.rows.map((r,j)=>`<div class="row ${(+r.r>=e.hi)?'up':''}"><span>${j+1}</span><input inputmode="decimal" placeholder="peso" value="${r.w}" oninput="up(${i},${j},'w',this.value)"><input class="r" inputmode="numeric" placeholder="reps" value="${r.r}" oninput="up(${i},${j},'r',this.value)"><button class="sm" onclick="rm(${i},${j})">−</button></div>`).join('')}
+ ${e.rows.map((r,j)=>`<div class="row ${(+r.r>=e.hi)?'up':''}"><span>${j+1}</span><input inputmode="decimal" placeholder="peso" value="${r.w}" oninput="up(${i},${j},'w',this.value,this)"><input class="r" inputmode="numeric" placeholder="reps" value="${r.r}" oninput="up(${i},${j},'r',this.value,this)"><button class="sm" onclick="rm(${i},${j})">−</button></div>`).join('')}
  <button class="sm" onclick="ad(${i})">+ serie</button>
- ${e.rows.length&&e.rows.every(r=>+r.r>=e.hi)?'<div class="tag">Máximo de reps en todas las series: sube un poco el peso.</div>':''}</div>`).join('');
+ <div class="tag" id="tg${i}">${tg(e)}</div></div>`).join('');
 }
-function up(i,j,k,v){S[t].x[i].rows[j][k]=v;sv();if(k=='r')draw()}
+const tg=e=>e.rows.length&&e.rows.every(r=>+r.r>=e.hi)?'Máximo de reps en todas las series: sube un poco el peso.':'';
+function up(i,j,k,v,el){const e=S[t].x[i];e.rows[j][k]=v;sv();if(k=='r'){el.parentNode.classList.toggle('up',+v>=e.hi);document.getElementById('tg'+i).textContent=tg(e)}}
 function ad(i){S[t].x[i].rows.push({w:'',r:''});sv();draw()}
 function rm(i,j){S[t].x[i].rows.splice(j,1);sv();draw()}
 function del(i){if(confirm('¿Quitar este ejercicio?')){S[t].x.splice(i,1);sv();draw()}}
